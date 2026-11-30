@@ -14,18 +14,19 @@ RUN tar -xzf /tmp/docker.tgz -C /tmp \
     && mkdir -p /tmp/k8s \
     && unzip -q /tmp/hooks.zip -d /tmp/k8s
 
-FROM mcr.microsoft.com/dotnet/runtime-deps:8.0-bookworm-slim@sha256:54c5e25d41d6df433e520750bacfa4eed1f664140cd36b37c189dd6c6df33d79
+FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
 
 ARG DEB_S3_VERSION=26.1.0
 
 ENV DEBIAN_FRONTEND=noninteractive
+ENV DOTNET_RUNNING_IN_CONTAINER=true
 ENV LANG=C.UTF-8
 ENV RUNNER_MANUALLY_TRAP_SIG=1
 ENV ACTIONS_RUNNER_PRINT_LOG_TO_STDOUT=1
 ENV ImageOS=debian12
 
 RUN apt-get update -y \
-    && apt-get install -y --no-install-recommends sudo lsb-release gpg gpg-agent python3 git curl ca-certificates jq unzip zstd file rubygems \
+    && apt-get install -y --no-install-recommends libicu72 libssl3 sudo lsb-release gpg gpg-agent python3 git curl ca-certificates jq unzip zstd file rubygems \
     && mkdir -p -m 755 /etc/apt/keyrings \
     && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg -o /etc/apt/keyrings/githubcli-archive-keyring.gpg \
     && chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg \
