@@ -14,7 +14,7 @@ RUN tar -xzf /tmp/docker.tgz -C /tmp \
     && mkdir -p /tmp/k8s \
     && unzip -q /tmp/hooks.zip -d /tmp/k8s
 
-FROM mcr.microsoft.com/dotnet/runtime-deps:8.0-bookworm-slim@sha256:54c5e25d41d6df433e520750bacfa4eed1f664140cd36b37c189dd6c6df33d79
+FROM mcr.microsoft.com/dotnet/runtime-deps:9.0-bookworm-slim@sha256:de397d253f352d6c2102f7ecc15036496f4b2b3248b099b74499da14a9651adb
 
 ARG DEB_S3_VERSION=26.1.0
 
