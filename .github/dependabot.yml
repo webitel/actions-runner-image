@@ -4,6 +4,11 @@ updates:
     directories: [ "/" ]
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: node
+        update-types: [ "version-update:semver-major" ]
+      - dependency-name: golang
+        update-types: [ "version-update:semver-major", "version-update:semver-minor" ]
 
   - package-ecosystem: github-actions
     directories: [ "/", "/.github/actions/*" ]
