@@ -30,6 +30,8 @@ Run the **Release image** workflow on `main`. It reads the runner version from `
 - `<runner version>-<run number>` — never overwritten, use it in the scale set to be able to roll back;
 - `sha-<commit>`.
 
+Builds reuse a layer cache stored next to each image (`<image>:buildcache`), so an image whose Dockerfile and base did not change is rebuilt from cache in a minute or two. Cached `apt-get` layers keep the packages they were built with until the Dockerfile or its base image changes; run the workflow with **no-cache** to rebuild everything with fresh OS packages.
+
 Every image is shared by all repositories and branches, including old release branches, so a toolchain update (Go, golangci-lint, Node, uv) changes it for all of them at once.
 
 ## Local build
