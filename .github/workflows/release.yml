@@ -2,6 +2,11 @@ name: Release image
 
 on:
   workflow_dispatch:
+    inputs:
+      no-cache:
+        description: Build without the layer cache (refreshes OS packages)
+        type: boolean
+        default: false
 
 jobs:
   base:
@@ -44,6 +49,7 @@ jobs:
           dockerfile-path: base.Dockerfile
           image-name: ghcr.io/${{ github.repository }}/base
           version: ${{ steps.version.outputs.version }}
+          no-cache: ${{ inputs.no-cache }}
 
   images:
     name: Build runner ${{ matrix.image-name }}-image
@@ -88,6 +94,7 @@ jobs:
           dockerfile-path: ${{ matrix.dockerfile-path }}
           image-name: ghcr.io/${{ github.repository }}/${{ matrix.image-name }}
           version: ${{ needs.base.outputs.version }}
+          no-cache: ${{ inputs.no-cache }}
           build-secrets: |
             SIGNALWIRE_TOKEN=${{ secrets.SIGNALWIRE_TOKEN }}
 
