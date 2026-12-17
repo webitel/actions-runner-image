@@ -10,17 +10,17 @@ Images for the self-hosted GitHub Actions runners (ARC runner scale sets) used b
 | `ghcr.io/webitel/actions-runner-image/python` | `arc-python-runner-set` | uv and preinstalled CPython versions |
 | `ghcr.io/webitel/actions-runner-image/c` | `arc-c-runner-set` | gRPC, abseil, google-cloud-cpp, FreeSWITCH and PostgreSQL headers |
 
-`base` is Debian bookworm with the GitHub Actions runner, the Kubernetes container hooks, docker CLI and daemon binaries, buildx, gh, nFPM, osv-scanner and deb-s3. The runner itself is copied from the official `ghcr.io/actions/actions-runner` image.
+`base` is Debian bookworm with the GitHub Actions runner, the Kubernetes container hooks, docker CLI and daemon binaries, buildx, gh, nFPM, osv-scanner and deb-s3. The runner and the `k8s-novolume` container hooks (at `/home/runner/k8s`) are copied from the official `ghcr.io/actions/actions-runner` image.
 
 ## Versions
 
 Tool versions live only in the Dockerfiles:
 
 - tools that ship as images are taken with `FROM <image>:<tag>@sha256:<digest>`, and Dependabot opens PRs for new tags and digests;
-- files downloaded over HTTP (docker static binaries, container hooks) use `ADD --checksum`, so a new version needs both the URL and the checksum updated;
+- files downloaded over HTTP (docker static binaries) use `ADD --checksum`, so a new version needs both the URL and the checksum updated;
 - pnpm, yarn, deb-s3, Python versions and the C libraries are plain `ARG`s or git tags and are updated by hand.
 
-The runner version is the tag of `ghcr.io/actions/actions-runner` in `base.Dockerfile`. A runner that falls too far behind the latest release is rejected by GitHub, so merge runner updates promptly.
+The runner version is the tag of `ghcr.io/actions/actions-runner` in `base.Dockerfile`; the container hooks version is the one bundled in that image. A runner that falls too far behind the latest release is rejected by GitHub, so merge runner updates promptly.
 
 ## Release
 
@@ -35,7 +35,7 @@ Every image is shared by all repositories and branches, including old release br
 ## Local build
 
 ```bash
-docker build --platform linux/amd64 -f base.Dockerfile -t ghcr.io/webitel/actions-runner-image/base:2.338.2 .
+docker build --platform linux/amd64 -f base.Dockerfile -t ghcr.io/webitel/actions-runner-image/base:2.339.1 .
 docker build --platform linux/amd64 -f backend.Dockerfile -t backend .
 ```
 
