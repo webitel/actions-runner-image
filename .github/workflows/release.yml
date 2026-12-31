@@ -96,7 +96,8 @@ jobs:
           version: ${{ needs.base.outputs.version }}
           no-cache: ${{ inputs.no-cache }}
           build-secrets: |
-            SIGNALWIRE_TOKEN=${{ secrets.SIGNALWIRE_TOKEN }}
+            DEB_S3_READONLY_ACCESS_KEY_ID=${{ secrets.DEB_S3_READONLY_ACCESS_KEY_ID }}
+            DEB_S3_READONLY_SECRET_ACCESS_KEY=${{ secrets.DEB_S3_READONLY_SECRET_ACCESS_KEY }}
 
           build-args: |
             RUNNER_VERSION=${{ needs.base.outputs.version }}

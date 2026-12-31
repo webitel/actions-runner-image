@@ -41,8 +41,8 @@ docker build --platform linux/amd64 -f base.Dockerfile -t ghcr.io/webitel/action
 docker build --platform linux/amd64 -f backend.Dockerfile -t backend .
 ```
 
-`c.Dockerfile` needs a SignalWire token for the FreeSWITCH repository:
+`c.Dockerfile` needs the keys of the Webitel APT repository:
 
 ```bash
-docker build --platform linux/amd64 --secret id=SIGNALWIRE_TOKEN,env=SIGNALWIRE_TOKEN -f c.Dockerfile -t c .
+docker build --platform linux/amd64 --secret id=DEB_S3_READONLY_ACCESS_KEY_ID,env=DEB_S3_READONLY_ACCESS_KEY_ID --secret id=DEB_S3_READONLY_SECRET_ACCESS_KEY,env=DEB_S3_READONLY_SECRET_ACCESS_KEY -f c.Dockerfile -t c .
 ```

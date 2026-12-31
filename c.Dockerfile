@@ -50,6 +50,7 @@ RUN set -ex; \
 FROM ghcr.io/webitel/actions-runner-image/base:${RUNNER_VERSION}
 
 ARG POSTGRES_VERSION=15
+ARG FREESWITCH_VERSION=1.11.5+bookworm-37
 
 USER root
 
@@ -68,11 +69,19 @@ RUN apt-get update -y \
       postgresql-server-dev-${POSTGRES_VERSION} \
     && rm -rf /var/lib/apt/lists/*
 
-RUN --mount=type=secret,id=SIGNALWIRE_TOKEN,env=SIGNALWIRE_TOKEN \
-    curl -sSL https://freeswitch.org/fsget | bash -s ${SIGNALWIRE_TOKEN} release \
+ADD --checksum=sha256:7d8ac09eb343b1cb5438142d59403aa7564ba4d0fad41951290b3944fe5fa3ca \
+    https://raw.githubusercontent.com/webitel/deployment/791f47a0774beaf5487028a4ae4597d24831934a/ansible/roles/base/files/webitel-apt-repo.gpg.pub /tmp/webitel-apt-repo.gpg.pub
+
+RUN --mount=type=secret,id=DEB_S3_READONLY_ACCESS_KEY_ID,env=DEB_S3_READONLY_ACCESS_KEY_ID \
+    --mount=type=secret,id=DEB_S3_READONLY_SECRET_ACCESS_KEY,env=DEB_S3_READONLY_SECRET_ACCESS_KEY \
+    apt-get update -y \
+    && apt-get install -y --no-install-recommends apt-transport-s3 \
+    && gpg --dearmor -o /usr/share/keyrings/webitel-apt-repo.gpg /tmp/webitel-apt-repo.gpg.pub \
+    && printf '%s\n' "AccessKeyId = ${DEB_S3_READONLY_ACCESS_KEY_ID}" "SecretAccessKey = ${DEB_S3_READONLY_SECRET_ACCESS_KEY}" "Region = eu-central-1" > /etc/apt/s3auth.conf \
+    && echo "deb [signed-by=/usr/share/keyrings/webitel-apt-repo.gpg] s3://webitel-apt-repo $(lsb_release -sc) main" > /etc/apt/sources.list.d/webitel.list \
     && apt-get update -y \
-    && apt-get install -y --no-install-recommends libfreeswitch-dev \
-    && rm -f /etc/apt/auth.conf /etc/apt/sources.list.d/freeswitch.sources /etc/apt/sources.list.d/freeswitch.list \
+    && apt-get install -y --no-install-recommends libfreeswitch-dev=${FREESWITCH_VERSION} \
+    && rm -f /etc/apt/s3auth.conf /etc/apt/sources.list.d/webitel.list /usr/share/keyrings/webitel-apt-repo.gpg /tmp/webitel-apt-repo.gpg.pub \
     && rm -rf /var/lib/apt/lists/*
 
 USER runner
